@@ -82,10 +82,11 @@ html, body {
   width: 46px;
   height: 46px;
   border-radius: 12px;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 2px;
   display: block;
   border: 1.5px solid rgba(59, 130, 246, 0.55);
-  background: #07192E;
+  background: #FFFFFF;
 }
 
 .logo-edit-btn {
