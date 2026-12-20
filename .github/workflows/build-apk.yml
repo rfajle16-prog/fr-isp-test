@@ -64,13 +64,49 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Apply app launcher icon (best-effort)
+      - name: Generate Android Launcher Icons from www/assets/fr-isp-test.png
         run: |
-          if command -v convert >/dev/null 2>&1 && [ -f www/assets/fr-isp-test.png ]; then
-            mkdir -p assets
-            convert www/assets/fr-isp-test.png -resize 1024x1024 -background "#0A2540" -gravity center -extent 1024x1024 assets/icon-only.png
-            npx --yes @capacitor/assets generate --android || true
-          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil
+          python3 - << 'PYEOF'
+          import os
+          from PIL import Image, ImageOps
+
+          src_path = "www/assets/fr-isp-test.png"
+          assert os.path.isfile(src_path), f"Missing {src_path}"
+          logo = Image.open(src_path).convert("RGBA")
+
+          res_dir = "android/app/src/main/res"
+          densities = [
+              ("mipmap-mdpi", 48, 108),
+              ("mipmap-hdpi", 72, 162),
+              ("mipmap-xhdpi", 96, 216),
+              ("mipmap-xxhdpi", 144, 324),
+              ("mipmap-xxxhdpi", 192, 432),
+          ]
+          bg_color = (10, 37, 64, 255)
+
+          for folder, icon_px, fg_px in densities:
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+
+              icon_img = Image.new("RGBA", (icon_px, icon_px), bg_color)
+              fit = ImageOps.contain(logo, (icon_px, icon_px), Image.Resampling.LANCZOS)
+              icon_img.paste(fit, ((icon_px - fit.width) // 2, (icon_px - fit.height) // 2), fit)
+              icon_img.save(os.path.join(out_dir, "ic_launcher.png"))
+              icon_img.save(os.path.join(out_dir, "ic_launcher_round.png"))
+
+              fg_img = Image.new("RGBA", (fg_px, fg_px), (0, 0, 0, 0))
+              inner = int(fg_px * 0.68)
+              fg_fit = ImageOps.contain(logo, (inner, inner), Image.Resampling.LANCZOS)
+              fg_img.paste(fg_fit, ((fg_px - fg_fit.width) // 2, (fg_px - fg_fit.height) // 2), fg_fit)
+              fg_img.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
+
+          bg_xml = os.path.join(res_dir, "values", "ic_launcher_background.xml")
+          os.makedirs(os.path.dirname(bg_xml), exist_ok=True)
+          with open(bg_xml, "w", encoding="utf-8") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0A2540</color>\n</resources>\n')
+          print("Launcher icons generated successfully.")
+          PYEOF
 
       - name: Build Android APK
         run: |

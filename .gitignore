@@ -1,6 +1,6 @@
 node_modules/
 android/
-assets/
+/assets/
 .gradle/
 __pycache__/
 *.log
