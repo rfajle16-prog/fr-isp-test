@@ -1,0 +1,12 @@
+{
+  "appId": "com.frisptest.app",
+  "appName": "FR ISP Test",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+android/
+assets/
+.gradle/
+__pycache__/
+*.log
+.DS_Store

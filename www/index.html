@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A2540" />
+  <title>FR ISP Test</title>
+  <link rel="icon" type="image/png" href="./assets/fr-isp-test.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Fixed Header: Brand + Dhaka Time + Language Switcher -->
+    <header class="top-bar glass-card">
+      <div class="brand-wrap">
+        <div class="logo-box" id="logoBox">
+          <img id="brandLogoImg" alt="FR ISP Test Logo" class="brand-logo hidden" />
+          <svg id="brandLogoFallback" class="brand-logo-svg" viewBox="0 0 48 48" aria-hidden="true">
+            <defs>
+              <linearGradient id="frLogoGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1D4ED8" />
+                <stop offset="100%" stop-color="#EF4444" />
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="44" height="44" rx="12" fill="#0A2540" stroke="url(#frLogoGrad)" stroke-width="2.5" />
+            <path d="M13 21c6-6 16-6 22 0M17.5 26c3.8-3.8 9.2-3.8 13 0M22 31a2 2 0 1 1 4 0 2 2 0 0 1-4 0Z" fill="none" stroke="#60A5FA" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="36" cy="12" r="3" fill="#EF4444" />
+          </svg>
+          <button type="button" id="logoUploadBtn" class="logo-edit-btn" data-i18n-title="changeLogo" title="Change Logo">
+            ✎
+          </button>
+          <input type="file" id="logoFileInput" accept="image/*" class="hidden" />
+        </div>
+        <div class="brand-text">
+          <h1 class="app-title">FR ISP Test</h1>
+          <p class="app-subtitle" data-i18n="subtitle">নেটওয়ার্ক স্পিড ও ডায়াগনস্টিক</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="dhaka-clock" aria-live="polite">
+          <span class="clock-badge" data-i18n="dhakaBadge">ঢাকা</span>
+          <div class="clock-readout">
+            <span id="dhakaTimeValue" class="clock-time">--:--:--</span>
+            <span id="dhakaDateValue" class="clock-date">---</span>
+          </div>
+        </div>
+
+        <div class="lang-switch" role="group" aria-label="Language Switcher">
+          <button type="button" id="langBtnBn" class="lang-btn active" data-lang="bn" aria-pressed="true">বাংলা</button>
+          <button type="button" id="langBtnEn" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Control Bar -->
+      <section class="glass-card control-card">
+        <div class="control-grid">
+          <label class="field">
+            <span class="field-label" data-i18n="serverModeLabel">টেস্ট সার্ভার</span>
+            <select id="serverModeSelect" class="input-control">
+              <option value="apac" data-i18n="modeApac">APAC / Singapore (ফ্রি)</option>
+              <option value="local" data-i18n="modeLocal">Local Termux (server.py)</option>
+              <option value="custom" data-i18n="modeCustom">কাস্টম URL</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field-label" data-i18n="packageLabel">প্যাকেজ (Mbps)</span>
+            <input type="number" id="packageMbpsInput" class="input-control" min="1" max="10000" step="1" placeholder="50" />
+          </label>
+        </div>
+
+        <div id="customEndpointsBox" class="custom-endpoints hidden">
+          <label class="field">
+            <span class="field-label" data-i18n="customPingLabel">Ping URL</span>
+            <input type="url" id="customPingUrl" class="input-control" placeholder="https://dynamodb.ap-southeast-1.amazonaws.com/" />
+          </label>
+          <label class="field">
+            <span class="field-label" data-i18n="customDownLabel">Download URL</span>
+            <input type="url" id="customDownUrl" class="input-control" placeholder="https://speed.cloudflare.com/__down" />
+          </label>
+          <label class="field">
+            <span class="field-label" data-i18n="customUpLabel">Upload URL</span>
+            <input type="url" id="customUpUrl" class="input-control" placeholder="https://speed.cloudflare.com/__up" />
+          </label>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="startTestBtn" class="btn btn-primary" data-i18n="startTest">টেস্ট শুরু করুন</button>
+          <button type="button" id="stopTestBtn" class="btn btn-danger" disabled data-i18n="stopTest">বাতিল</button>
+          <span id="testStatusBadge" class="status-pill" data-i18n="statusReady">প্রস্তুত</span>
+        </div>
+      </section>
+
+      <!-- Dual Wi-Fi Speed Meters & Ping Telemetry -->
+      <section class="glass-card meters-card">
+        <div class="meters-grid">
+          <div class="meter-box">
+            <svg class="gauge-svg" viewBox="0 0 180 115" aria-hidden="true">
+              <path class="gauge-track" d="M 20 100 A 70 70 0 0 1 160 100" />
+              <path id="dlGaugeArc" class="gauge-fill gauge-dl" d="M 20 100 A 70 70 0 0 1 160 100" />
+              <g class="wifi-waves dl-waves">
+                <path d="M 74 86 a 22 22 0 0 1 32 0" />
+                <path d="M 81 93 a 13 13 0 0 1 18 0" />
+                <circle cx="90" cy="99" r="2.5" />
+              </g>
+            </svg>
+            <div class="meter-readout">
+              <span id="dlValue" class="meter-num">0.0</span>
+              <span class="meter-unit">Mbps</span>
+            </div>
+            <div class="meter-label" data-i18n="downloadLabel">ডাউনলোড</div>
+          </div>
+
+          <div class="meter-box">
+            <svg class="gauge-svg" viewBox="0 0 180 115" aria-hidden="true">
+              <path class="gauge-track" d="M 20 100 A 70 70 0 0 1 160 100" />
+              <path id="ulGaugeArc" class="gauge-fill gauge-ul" d="M 20 100 A 70 70 0 0 1 160 100" />
+              <g class="wifi-waves ul-waves">
+                <path d="M 74 86 a 22 22 0 0 1 32 0" />
+                <path d="M 81 93 a 13 13 0 0 1 18 0" />
+                <circle cx="90" cy="99" r="2.5" />
+              </g>
+            </svg>
+            <div class="meter-readout">
+              <span id="ulValue" class="meter-num">0.0</span>
+              <span class="meter-unit">Mbps</span>
+            </div>
+            <div class="meter-label" data-i18n="uploadLabel">আপলোড</div>
+          </div>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-chip">
+            <span class="metric-title" data-i18n="pingLabel">পিং (Min / Avg)</span>
+            <strong id="pingMinAvgValue" class="metric-val">-- / -- ms</strong>
+          </div>
+          <div class="metric-chip">
+            <span class="metric-title" data-i18n="jitterLabel">জিটার</span>
+            <strong id="jitterValue" class="metric-val">-- ms</strong>
+          </div>
+          <div class="metric-chip">
+            <span class="metric-title" data-i18n="lossLabel">পিং লস</span>
+            <strong id="lossValue" class="metric-val">-- %</strong>
+          </div>
+        </div>
+
+        <div id="packageCheckBar" class="package-bar">
+          <div class="package-bar-head">
+            <span data-i18n="packageCheckTitle">প্যাকেজ ও লস চেক</span>
+            <strong id="packageCheckPct">--</strong>
+          </div>
+          <div class="progress-track">
+            <div id="packageCheckFill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <p id="packageCheckText" class="package-note" data-i18n="packageCheckWait">টেস্ট চালান।</p>
+        </div>
+      </section>
+
+      <!-- Clean 4-Box Diagnostics -->
+      <section class="glass-card diag-section">
+        <div id="diagGrid" class="diag-grid">
+          <article class="diag-card" id="diagRouter">
+            <div class="diag-head">
+              <h3 data-i18n="diag1Title">রাউটার</h3>
+              <span class="tag tag-neutral" data-i18n="tagPending">--</span>
+            </div>
+            <p class="diag-body" data-i18n="diagWait">টেস্টের পর দেখাবে</p>
+          </article>
+
+          <article class="diag-card" id="diagCable">
+            <div class="diag-head">
+              <h3 data-i18n="diag2Title">লোকাল লাইন</h3>
+              <span class="tag tag-neutral" data-i18n="tagPending">--</span>
+            </div>
+            <p class="diag-body" data-i18n="diagWait">টেস্টের পর দেখাবে</p>
+          </article>
+
+          <article class="diag-card" id="diagOnu">
+            <div class="diag-head">
+              <h3 data-i18n="diag3Title">অনু (ONU)</h3>
+              <span class="tag tag-neutral" data-i18n="tagPending">--</span>
+            </div>
+            <p class="diag-body" data-i18n="diagWait">টেস্টের পর দেখাবে</p>
+          </article>
+
+          <article class="diag-card" id="diagRouting">
+            <div class="diag-head">
+              <h3 data-i18n="diag4Title">ব্যান্ডউইথ</h3>
+              <span class="tag tag-neutral" data-i18n="tagPending">--</span>
+            </div>
+            <p class="diag-body" data-i18n="diagWait">টেস্টের পর দেখাবে</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Compact Bottom Report & Controls -->
+      <section class="glass-card report-section">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="reportTitle">শর্টকাট রিপোর্ট</h2>
+          <button type="button" id="detectIspBtn" class="btn btn-subtle" data-i18n="detectIspBtn">ISP খুঁজুন</button>
+        </div>
+
+        <label class="field isp-override-field">
+          <span class="field-label" data-i18n="ispOverrideLabel">ISP / ASN</span>
+          <input type="text" id="ispInput" class="input-control" placeholder="যেমন: Gmax (AS150748)" />
+        </label>
+
+        <div class="report-box" id="reportPreviewBox">
+          <div class="report-row"><span data-i18n="repIsp">ISP/ASN:</span> <strong id="reportIsp">--</strong></div>
+          <div class="report-row"><span data-i18n="repDl">ডাউনলোড:</span> <strong id="reportDl">-- Mbps</strong></div>
+          <div class="report-row"><span data-i18n="repUl">আপলোড:</span> <strong id="reportUl">-- Mbps</strong></div>
+          <div class="report-row"><span data-i18n="repPingLoss">পিং / লস:</span> <strong id="reportPingLoss">-- ms / --%</strong></div>
+          <div class="report-verdict-row">
+            <span data-i18n="repVerdictLabel">ফলাফল:</span>
+            <strong id="reportVerdict" class="verdict-text" data-i18n="verdictWait">অপেক্ষমাণ</strong>
+          </div>
+        </div>
+
+        <div class="report-actions">
+          <button type="button" id="copyReportBtn" class="btn btn-primary" data-i18n="copyReport">কপি রিপোর্ট</button>
+          <button type="button" id="fullRefreshBtn" class="btn btn-danger-outline" data-i18n="fullRefresh">ফুল রিফ্রেশ</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
